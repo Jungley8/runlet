@@ -184,6 +184,34 @@ func TestCleanupKeepsTheActionCache(t *testing.T) {
 	}
 }
 
+func TestToolCacheSurvivesPrepareAndCleanup(t *testing.T) {
+	opts := testOptions(t, &fakeExec{})
+	l := New(opts)
+	if err := l.Prepare(); err != nil {
+		t.Fatal(err)
+	}
+	toolCache := filepath.Join(opts.Dir, "_work", "_tool", "go", "1.27.0", "x64")
+	jobDir := filepath.Join(opts.Dir, "_work", "octarq-pro")
+	for _, p := range []string{toolCache, jobDir} {
+		if err := os.MkdirAll(p, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := l.Prepare(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(toolCache); err != nil {
+		t.Fatalf("_work/_tool was removed by Prepare: %v", err)
+	}
+	l.Cleanup(context.Background())
+	if _, err := os.Stat(toolCache); err != nil {
+		t.Fatalf("_work/_tool was removed by Cleanup: %v", err)
+	}
+	if _, err := os.Stat(jobDir); !os.IsNotExist(err) {
+		t.Fatalf("%s survived cleanup", jobDir)
+	}
+}
+
 func TestRegisterPassesLabelsAndRedactsToken(t *testing.T) {
 	exec := &fakeExec{}
 	opts := testOptions(t, exec)
