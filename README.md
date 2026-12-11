@@ -149,7 +149,9 @@ registration, its own directory, and its own systemd scope:
 - Runner names are unique per attempt, so two overlapping attempts cannot
   de-register each other.
 - Registrations are ephemeral: each lane takes one job, exits, and is cleaned
-  up. `_work/_actions` survives, because that is the action cache.
+  up. `_work/_actions` and `_work/_tool` survive between jobs on a lane, because
+  those are the action and tool caches (so `setup-go`, `setup-node`, and similar
+  actions hit local disk).
 - A cancelled job can leave a detached process tree behind. The runner then
   waits for that tree forever and the lane never takes new work. When GitHub
   reports the runner busy, or drops its registration, while no in-progress job

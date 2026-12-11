@@ -84,8 +84,9 @@ IDLE → TOKEN → CONFIGURING → LISTENING → RUNNING → DEREGISTERING → C
 - Cancelling the supervisor's context kills `systemd-run`, not the scope, so
   stop always runs on a fresh context.
 - Cleanup runs on every exit path: stop the scope, delete `_work` except
-  `_actions`, rotate `_diag` older than seven days, delete the registration,
-  drop the state file.
+  `_actions` and `_tool` (preserved between jobs on a lane so `setup-go`,
+  `setup-node`, and similar actions hit local disk), rotate `_diag` older than
+  seven days, delete the registration, drop the state file.
 - A drain flag (`<state_dir>/DRAIN`) stops new attempts without a restart. An
   ephemeral lane finishes its current job by itself, so drain never kills work.
 - On startup the supervisor adopts live `runlet-lane-*` scopes and waits for

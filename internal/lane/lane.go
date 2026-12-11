@@ -580,9 +580,9 @@ func (l *Lane) ListUnits(ctx context.Context) ([]string, error) {
 	return units, nil
 }
 
-// Cleanup removes what a job leaves behind. It keeps _work/_actions: that is
-// the per-lane action cache, and dropping it makes every job re-download every
-// action.
+// Cleanup removes what a job leaves behind. It keeps _work/_actions and
+// _work/_tool: those are the per-lane action and tool caches, and dropping them
+// makes every job re-download every action and toolchain.
 //
 // Every path here is job-writable, and both ReadDir and RemoveAll follow a
 // symlinked directory. A job that replaces _work with a link to $HOME would
@@ -593,7 +593,7 @@ func (l *Lane) Cleanup(ctx context.Context) {
 		entries, err := os.ReadDir(work)
 		if err == nil {
 			for _, e := range entries {
-				if e.Name() == "_actions" {
+				if e.Name() == "_actions" || e.Name() == "_tool" {
 					continue
 				}
 				path := filepath.Join(work, e.Name())
